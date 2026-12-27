@@ -7,7 +7,8 @@ import {
   useDeleteObligationType 
 } from "@/hooks/use-obligations";
 import { Button } from "@/components/ui/button";
-import { LogOut, Plus, Pencil, Trash2 } from "lucide-react";
+import { LogOut, Plus, Pencil, Trash2, Eye, EyeOff, KeyRound } from "lucide-react";
+import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,12 +23,18 @@ export const Route = createFileRoute("/_authenticated/configuracoes")({
 });
 
 function ConfiguracoesRoute() {
-  const { session, signOut } = useAuth();
+  const { session, signOut, updatePassword } = useAuth();
   const navigate = useNavigate();
   const { data: obligationTypes, isLoading } = useObligationTypes();
   const addObligationType = useAddObligationType();
   const updateObligationType = useUpdateObligationType();
   const deleteObligationType = useDeleteObligationType();
+
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingType, setEditingType] = useState<ObligationType | null>(null);
@@ -41,6 +48,39 @@ function ConfiguracoesRoute() {
   const handleSignOut = async () => {
     await signOut();
     navigate({ to: "/login" });
+  };
+
+  const handleUpdatePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (newPassword.length < 6) {
+      toast.error("A nova senha deve ter pelo menos 6 caracteres.");
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      toast.error("As senhas não coincidem.");
+      return;
+    }
+
+    setIsUpdatingPassword(true);
+    try {
+      const { error } = await updatePassword(newPassword);
+      if (error) {
+        throw error;
+      }
+      toast.success("Senha atualizada com sucesso!");
+      setNewPassword("");
+      setConfirmPassword("");
+      setShowNewPassword(false);
+      setShowConfirmPassword(false);
+    } catch (error: unknown) {
+      console.error(error);
+      const message = error instanceof Error ? error.message : "Erro ao atualizar senha.";
+      toast.error(message);
+    } finally {
+      setIsUpdatingPassword(false);
+    }
   };
 
   const handleOpenAdd = () => {
@@ -124,6 +164,81 @@ function ConfiguracoesRoute() {
             <LogOut className="mr-2 h-4 w-4" />
             Sair da Conta
           </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center shrink-0">
+              <KeyRound className="h-4 w-4" />
+            </div>
+            <div>
+              <CardTitle>Segurança e Senha</CardTitle>
+              <CardDescription>Defina ou altere sua senha de acesso.</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleUpdatePassword} className="space-y-4 max-w-md">
+            <div className="space-y-2">
+              <Label htmlFor="settings-new-password">Nova senha</Label>
+              <div className="relative">
+                <Input
+                  id="settings-new-password"
+                  type={showNewPassword ? "text" : "password"}
+                  placeholder="Mínimo de 6 caracteres"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  minLength={6}
+                  required
+                  className="pr-10 text-base sm:text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword((prev) => !prev)}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                  aria-label={showNewPassword ? "Ocultar nova senha" : "Mostrar nova senha"}
+                >
+                  {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="settings-confirm-password">Confirmar nova senha</Label>
+              <div className="relative">
+                <Input
+                  id="settings-confirm-password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  placeholder="Repita a nova senha"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  minLength={6}
+                  required
+                  className="pr-10 text-base sm:text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground hover:text-foreground"
+                  aria-label={
+                    showConfirmPassword
+                      ? "Ocultar confirmação de senha"
+                      : "Mostrar confirmação de senha"
+                  }
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+            <Button type="submit" className="min-h-[44px]" disabled={isUpdatingPassword}>
+              {isUpdatingPassword ? "Atualizando..." : "Atualizar Senha"}
+            </Button>
+          </form>
         </CardContent>
       </Card>
 

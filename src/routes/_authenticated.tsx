@@ -8,14 +8,16 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, isPasswordRecovery } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!isLoading && !user) {
       navigate({ to: "/login" });
+    } else if (!isLoading && isPasswordRecovery) {
+      navigate({ to: "/redefinir-senha" });
     }
-  }, [user, isLoading, navigate]);
+  }, [user, isLoading, isPasswordRecovery, navigate]);
 
   if (isLoading) {
     return (
@@ -25,7 +27,7 @@ function AuthenticatedLayout() {
     );
   }
 
-  if (!user) {
+  if (!user || isPasswordRecovery) {
     return null; // Will redirect in useEffect
   }
 

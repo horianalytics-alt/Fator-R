@@ -62,7 +62,7 @@ export function useMonthCashFlow(referenceMonth: string) {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ['cash-flow', user?.id, referenceMonth],
+    queryKey: ['cash-flow', referenceMonth],
     queryFn: async (): Promise<MonthCashFlowSummary> => {
       if (!user) throw new Error('Not authenticated');
 
@@ -70,17 +70,14 @@ export function useMonthCashFlow(referenceMonth: string) {
         supabase
           .from('clients')
           .select('*')
-          .eq('user_id', user.id)
           .order('name'),
         supabase
           .from('monthly_payments')
           .select('*')
-          .eq('user_id', user.id)
           .eq('reference_month', referenceMonth),
         supabase
           .from('tasks')
           .select('*')
-          .eq('user_id', user.id)
           .eq('reference_month', referenceMonth)
           .gt('amount', 0),
       ]);

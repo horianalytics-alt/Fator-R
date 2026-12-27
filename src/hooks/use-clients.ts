@@ -8,14 +8,13 @@ export function useClients() {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ['clients', user?.id],
+    queryKey: ['clients'],
     queryFn: async () => {
       if (!user) throw new Error('Not authenticated');
 
       const { data, error } = await supabase
         .from('clients')
         .select('*')
-        .eq('user_id', user.id)
         .order('name');
 
       if (error) {
@@ -42,7 +41,6 @@ export function useClient(id: string) {
         .from('clients')
         .select('*')
         .eq('id', id)
-        .eq('user_id', user.id)
         .single();
 
       if (error) {

@@ -1,3 +1,5 @@
+import type { PixSettings } from './whatsapp-utils';
+
 export type TaxRegime = 'mei' | 'simples' | 'lucro_presumido' | 'lucro_real' | 'outro';
 export type PaymentStatus = 'em_dia' | 'devedor';
 export type TaskStatus = 'pendente' | 'em_andamento' | 'concluida' | 'atrasada';
@@ -305,6 +307,23 @@ export interface Database {
           updated_at?: string;
         };
       };
+      office_settings: {
+        Row: {
+          id: string;
+          pix_settings: Partial<PixSettings>;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          pix_settings?: Partial<PixSettings>;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          pix_settings?: Partial<PixSettings>;
+          updated_at?: string;
+        };
+      };
     };
     Views: {
       v_tasks_with_status: {
@@ -326,3 +345,4 @@ export type Task = Database['public']['Tables']['tasks']['Row'];
 export type PendingDoc = Database['public']['Tables']['pending_docs']['Row'];
 export type Hold = Database['public']['Tables']['holds']['Row'];
 export type MonthlyPayment = Database['public']['Tables']['monthly_payments']['Row'];
+export type OfficeSettings = Database['public']['Tables']['office_settings']['Row'];

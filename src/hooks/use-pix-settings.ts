@@ -26,8 +26,36 @@ export function usePixSettings() {
     async function loadRemoteSettings() {
       try {
         const { data: { user } } = await supabase.auth.getUser();
-        if (user?.user_metadata?.pix_settings && mounted) {
-          const remote = user.user_metadata.pix_settings as PixSettings;
+        if (!user) return;
+
+        let loadedFromOffice = false;
+
+        try {
+          const { data: officeData, error: officeError } = await supabase
+            .from('office_settings')
+            .select('pix_settings')
+            .eq('id', 'default')
+            .maybeSingle();
+
+          if (!officeError && officeData?.pix_settings) {
+            const remote = officeData.pix_settings as Partial<PixSettings>;
+            if (remote.pixKey || remote.recipient) {
+              loadedFromOffice = true;
+              if (mounted) {
+                setPixSettings((prev) => {
+                  const merged = { ...prev, ...remote };
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+                  return merged;
+                });
+              }
+            }
+          }
+        } catch {
+          // Tabela office_settings ainda pode não existir antes da migration; segue para fallback
+        }
+
+        if (!loadedFromOffice && user.user_metadata?.['pix_settings'] && mounted) {
+          const remote = user.user_metadata['pix_settings'] as Partial<PixSettings>;
           setPixSettings((prev) => {
             const merged = { ...prev, ...remote };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
@@ -53,13 +81,28 @@ export function usePixSettings() {
       setPixSettings(newSettings);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newSettings));
 
-      // Salva no perfil do usuário no Supabase se logado
+      // Salva nas configurações compartilhadas do escritório (office_settings)
+      const { error: officeError } = await supabase
+        .from('office_settings')
+        .upsert(
+          {
+            id: 'default',
+            pix_settings: newSettings,
+          },
+          { onConflict: 'id' }
+        );
+
+      if (officeError) {
+        console.warn('Não foi possível salvar configurações PIX em office_settings:', officeError);
+      }
+
+      // Atualiza também o perfil do usuário no Supabase como backup
       const { error } = await supabase.auth.updateUser({
         data: { pix_settings: newSettings },
       });
 
       if (error) {
-        console.warn('Configurações PIX salvas localmente, mas não sincronizadas com a nuvem:', error);
+        console.warn('Configurações PIX salvas localmente, mas não sincronizadas com o perfil do usuário:', error);
       }
 
       toast.success('Dados do PIX atualizados com sucesso!');
