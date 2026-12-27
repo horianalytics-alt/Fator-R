@@ -29,7 +29,8 @@ import {
   combineNotesAndContacts, 
   ClientContact 
 } from "@/lib/client-contacts-utils";
-import { Plus, Trash2, Users } from "lucide-react";
+import { parseCurrencyInput } from "@/lib/utils";
+import { Plus, Trash2, Users, DollarSign } from "lucide-react";
 import { Label } from "@/components/ui/label";
 
 const clientFormSchema = z.object({
@@ -40,14 +41,29 @@ const clientFormSchema = z.object({
   tax_regime: z.enum(["mei", "simples", "lucro_presumido", "lucro_real", "outro"]),
   is_active: z.boolean().default(true),
   payment_status: z.enum(["em_dia", "devedor"]),
+  monthly_fee: z.string().optional(),
+  fee_due_day: z.string().optional(),
   notes: z.string().optional(),
 });
 
 type ClientFormValues = z.infer<typeof clientFormSchema>;
 
+export interface ClientSubmitData {
+  name: string;
+  document?: string;
+  phone?: string;
+  email?: string;
+  tax_regime: "mei" | "simples" | "lucro_presumido" | "lucro_real" | "outro";
+  is_active: boolean;
+  payment_status: "em_dia" | "devedor";
+  monthly_fee: number;
+  fee_due_day: number | null;
+  notes?: string;
+}
+
 interface ClientFormProps {
   client?: Client;
-  onSubmit: (data: ClientFormValues, obligations?: { obligation_type_id: string; due_day: number }[]) => void;
+  onSubmit: (data: ClientSubmitData, obligations?: { obligation_type_id: string; due_day: number }[]) => void;
   onCancel: () => void;
 }
 
@@ -101,6 +117,10 @@ export function ClientForm({ client, onSubmit, onCancel }: ClientFormProps) {
       tax_regime: client?.tax_regime || "simples",
       is_active: client !== undefined ? client.is_active : true,
       payment_status: client?.payment_status || "em_dia",
+      monthly_fee: client?.monthly_fee && Number(client.monthly_fee) > 0
+        ? Number(client.monthly_fee).toFixed(2).replace('.', ',')
+        : "",
+      fee_due_day: client?.fee_due_day ? String(client.fee_due_day) : "10",
       notes: extractCleanNotes(client?.notes),
     },
   });
@@ -159,7 +179,25 @@ export function ClientForm({ client, onSubmit, onCancel }: ClientFormProps) {
     }
 
     const finalNotes = combineNotesAndContacts(data.notes || '', contacts);
-    onSubmit({ ...data, notes: finalNotes }, finalObligations);
+    const monthlyFeeNum = parseCurrencyInput(data.monthly_fee);
+    const rawDueDay = data.fee_due_day ? parseInt(data.fee_due_day, 10) : null;
+    const feeDueDayNum = rawDueDay && rawDueDay >= 1 && rawDueDay <= 31 ? rawDueDay : null;
+
+    onSubmit(
+      {
+        name: data.name,
+        document: data.document,
+        phone: data.phone,
+        email: data.email,
+        tax_regime: data.tax_regime,
+        is_active: data.is_active,
+        payment_status: data.payment_status,
+        monthly_fee: monthlyFeeNum,
+        fee_due_day: feeDueDayNum,
+        notes: finalNotes,
+      },
+      finalObligations
+    );
   };
 
   const toggleObligation = (id: string, checked: boolean) => {
@@ -367,6 +405,47 @@ export function ClientForm({ client, onSubmit, onCancel }: ClientFormProps) {
               </FormItem>
             )}
           />
+        </div>
+
+        {/* MENSALIDADE / RECORRÊNCIA DO CLIENTE */}
+        <div className="space-y-3 p-3.5 border rounded-lg bg-emerald-500/5 border-emerald-500/20">
+          <div>
+            <Label className="text-sm font-semibold flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+              <DollarSign className="h-4 w-4" />
+              Mensalidade / Honorário Recorrente
+            </Label>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Valor fixo mensal que entra no seu Fluxo de Caixa todo mês.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FormField
+              control={form.control}
+              name="monthly_fee"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-xs">Valor da Mensalidade (R$)</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Ex: 850,00" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="fee_due_day"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-xs">Dia de Vencimento (1 a 31)</FormLabel>
+                  <FormControl>
+                    <Input type="number" min={1} max={31} placeholder="Ex: 10" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
         </div>
 
         <FormField

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { createFileRoute } from '@tanstack/react-router';
+import { parseISO } from 'date-fns';
 import { useTasks } from '@/hooks/use-tasks';
 import { useClients } from '@/hooks/use-clients';
 import { TaskList } from '@/components/tasks/task-list';
@@ -67,7 +68,7 @@ function TarefasRoute() {
     if (selectedStatus === 'atrasadas') {
       const isCompleted = task.status === 'concluida';
       const todayTime = new Date().setHours(0, 0, 0, 0);
-      const dueTime = new Date(task.due_date).setHours(0, 0, 0, 0);
+      const dueTime = parseISO(task.due_date).setHours(0, 0, 0, 0);
       const diffDays = Math.ceil((dueTime - todayTime) / (1000 * 60 * 60 * 24));
       if (isCompleted || diffDays >= 0) return false;
     }

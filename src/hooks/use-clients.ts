@@ -105,6 +105,8 @@ export function useCreateClient() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ queryKey: ['cash-flow'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       if (data.obligationsFailed) {
         toast.warning('Cliente criado, mas as obrigações não foram salvas. Adicione na aba Obrigações.');
       } else {
@@ -136,6 +138,8 @@ export function useUpdateClient() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
       queryClient.invalidateQueries({ queryKey: ['clients', variables.id] });
+      queryClient.invalidateQueries({ queryKey: ['cash-flow'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       toast.success('Cliente atualizado com sucesso!');
     },
     onError: (error) => {
@@ -160,6 +164,8 @@ export function useDeleteClient() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
+      queryClient.invalidateQueries({ queryKey: ['cash-flow'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
       toast.success('Cliente excluído com sucesso!');
     },
     onError: (error) => {

@@ -14,8 +14,8 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { ConfirmModal } from '@/components/shared/confirm-modal';
-import { ArrowLeft, Building2, AlertCircle, CheckCircle2, Phone, Mail, FileText, MessageCircle, Zap, Users } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { ArrowLeft, Building2, AlertCircle, CheckCircle2, Phone, Mail, FileText, MessageCircle, Zap, Users, DollarSign } from 'lucide-react';
+import { cn, formatCurrency } from '@/lib/utils';
 import { WhatsAppCobrancaModal } from '@/components/clients/whatsapp-cobranca-modal';
 import { QuickTaskModal } from '@/components/tasks/quick-task-modal';
 import { extractContactsFromNotes, extractCleanNotes } from '@/lib/client-contacts-utils';
@@ -245,6 +245,19 @@ function ClientDetailRoute() {
                 <span className="flex items-center gap-1"><CheckCircle2 className="h-3 w-3"/> Em dia</span>
               )}
             </Badge>
+          </div>
+          <div className="pt-2 border-t flex items-center justify-between text-xs">
+            <span className="text-muted-foreground flex items-center gap-1">
+              <DollarSign className="h-3.5 w-3.5 text-emerald-600" />
+              Mensalidade:
+            </span>
+            {Number(client.monthly_fee) > 0 ? (
+              <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                {formatCurrency(client.monthly_fee)} {client.fee_due_day ? `(Dia ${client.fee_due_day})` : ''}
+              </span>
+            ) : (
+              <span className="text-muted-foreground italic">Não definida</span>
+            )}
           </div>
         </div>
       </div>

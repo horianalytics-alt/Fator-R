@@ -51,8 +51,9 @@ export function useCompleteTask() {
       if (error) throw error;
       return data;
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (error) => {
       console.error(error);
@@ -81,11 +82,43 @@ export function useUndoCompleteTask() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
     },
     onError: (error) => {
       console.error(error);
       toast.error('Erro ao reverter tarefa.');
     }
+  });
+}
+
+export function useToggleTaskPaid() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, isPaid }: { id: string; isPaid: boolean }) => {
+      const { data, error } = await supabase
+        .from('tasks')
+        .update({
+          is_paid: isPaid,
+          paid_at: isPaid ? new Date().toISOString() : null,
+        })
+        .eq('id', id)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['cash-flow'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      toast.success(variables.isPaid ? 'Valor marcado como recebido!' : 'Pagamento marcado como pendente.');
+    },
+    onError: (error) => {
+      console.error(error);
+      toast.error('Erro ao atualizar status de pagamento da tarefa.');
+    },
   });
 }
 
@@ -104,6 +137,7 @@ export function useDeleteTask() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['cash-flow'] });
       toast.success('Tarefa excluída com sucesso!');
     },
     onError: (error) => {
@@ -122,12 +156,16 @@ export function useCreateQuickTask() {
       title: string;
       dueDate?: string;
       notes?: string;
+      amount?: number;
+      isPaid?: boolean;
     }) => {
       const { data: userData, error: userError } = await supabase.auth.getUser();
       if (userError) throw userError;
 
       const due = params.dueDate || new Date().toISOString().split('T')[0];
       const referenceMonth = due.substring(0, 7) + '-01';
+      const amountVal = params.amount && params.amount > 0 ? params.amount : 0;
+      const isPaidVal = amountVal > 0 ? Boolean(params.isPaid) : false;
 
       const { data, error } = await supabase
         .from('tasks')
@@ -140,6 +178,9 @@ export function useCreateQuickTask() {
           reference_month: referenceMonth,
           status: 'pendente',
           notes: params.notes?.trim() || null,
+          amount: amountVal,
+          is_paid: isPaidVal,
+          paid_at: isPaidVal ? new Date().toISOString() : null,
         })
         .select()
         .single();
@@ -150,6 +191,7 @@ export function useCreateQuickTask() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tasks'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['cash-flow'] });
       toast.success('Tarefa rápida criada com sucesso!');
     },
     onError: (error) => {
@@ -158,4 +200,3 @@ export function useCreateQuickTask() {
     },
   });
 }
-

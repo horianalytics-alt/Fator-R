@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -13,10 +13,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useClients } from '@/hooks/use-clients';
 import { useCreateQuickTask } from '@/hooks/use-tasks';
-import { Zap, Search, Check, Building2, Calendar, FileText, AlertCircle } from 'lucide-react';
+import { Zap, Search, Check, Building2, Calendar, FileText, DollarSign, CheckCircle2, Clock } from 'lucide-react';
 import { format, addDays } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
-import { cn } from '@/lib/utils';
+import { cn, parseCurrencyInput, formatCurrency } from '@/lib/utils';
 import { toast } from 'sonner';
 
 interface QuickTaskModalProps {
@@ -47,13 +46,23 @@ export function QuickTaskModal({
   const [title, setTitle] = useState('');
   const [dueDate, setDueDate] = useState(() => format(new Date(), 'yyyy-MM-dd'));
   const [notes, setNotes] = useState('');
+  const [hasCharge, setHasCharge] = useState(false);
+  const [amountStr, setAmountStr] = useState('');
+  const [isPaid, setIsPaid] = useState(false);
 
-  // Sincroniza se defaultClientId mudar
-  useMemo(() => {
-    if (defaultClientId) {
-      setSelectedClientId(defaultClientId);
-    }
-  }, [defaultClientId]);
+  // Sincroniza e reseta campos sempre que o modal abrir
+  useEffect(() => {
+    if (!open) return;
+
+    setSelectedClientId(defaultClientId || '');
+    setClientSearch('');
+    setTitle('');
+    setDueDate(format(new Date(), 'yyyy-MM-dd'));
+    setNotes('');
+    setHasCharge(false);
+    setAmountStr('');
+    setIsPaid(false);
+  }, [open, defaultClientId]);
 
   // Apenas clientes ativos
   const activeClients = useMemo(() => {
@@ -96,12 +105,21 @@ export function QuickTaskModal({
       return;
     }
 
+    const parsedAmount = hasCharge ? parseCurrencyInput(amountStr) : 0;
+
+    if (hasCharge && parsedAmount <= 0) {
+      toast.error('Informe um valor válido maior que zero ou marque "Sem cobrança extra".');
+      return;
+    }
+
     createQuickTask.mutate(
       {
         clientId: selectedClientId,
         title: title.trim(),
         dueDate,
         notes: notes.trim() || undefined,
+        amount: parsedAmount,
+        isPaid: parsedAmount > 0 ? isPaid : false,
       },
       {
         onSuccess: () => {
@@ -110,6 +128,9 @@ export function QuickTaskModal({
           if (!defaultClientId) setSelectedClientId('');
           setTitle('');
           setNotes('');
+          setHasCharge(false);
+          setAmountStr('');
+          setIsPaid(false);
           setDueDate(format(new Date(), 'yyyy-MM-dd'));
         },
       }
@@ -302,7 +323,100 @@ export function QuickTaskModal({
             </div>
           </div>
 
-          {/* 4. OBSERVAÇÕES / DETALHES (OPCIONAL) */}
+          {/* 4. ABA DE VALOR / COBRANÇA EXTRA (SOMA NO FLUXO DE CAIXA) */}
+          <div className="space-y-2.5 p-3.5 border rounded-lg bg-emerald-500/5 border-emerald-500/20">
+            <Label className="text-xs sm:text-sm font-semibold flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+              <DollarSign className="h-4 w-4" />
+              4. Valor Avulso (à parte da mensalidade)
+            </Label>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setHasCharge(false);
+                  setAmountStr('');
+                  setIsPaid(false);
+                }}
+                className={cn(
+                  "px-3 py-2.5 rounded-lg border text-xs font-medium transition-all min-h-[44px]",
+                  !hasCharge
+                    ? "bg-background border-primary text-foreground shadow-xs ring-1 ring-primary"
+                    : "bg-muted/40 border-border text-muted-foreground hover:bg-muted"
+                )}
+              >
+                Sem cobrança extra
+              </button>
+              <button
+                type="button"
+                onClick={() => setHasCharge(true)}
+                className={cn(
+                  "px-3 py-2.5 rounded-lg border text-xs font-medium transition-all min-h-[44px]",
+                  hasCharge
+                    ? "bg-emerald-600 border-emerald-600 text-white shadow-xs"
+                    : "bg-muted/40 border-border text-muted-foreground hover:bg-muted"
+                )}
+              >
+                + Cobrar Valor (Vai pro Caixa)
+              </button>
+            </div>
+
+            {hasCharge && (
+              <div className="space-y-3 pt-1">
+                <div className="space-y-1">
+                  <Label htmlFor="quick-task-amount" className="text-xs font-medium">
+                    Valor do Serviço Avulso (R$) *
+                  </Label>
+                  <Input
+                    id="quick-task-amount"
+                    value={amountStr}
+                    onChange={(e) => setAmountStr(e.target.value)}
+                    placeholder="Ex: 150,00"
+                    className="h-10 text-sm bg-background"
+                  />
+                  {parseCurrencyInput(amountStr) > 0 && (
+                    <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+                      Será somado no Fluxo de Caixa: {formatCurrency(parseCurrencyInput(amountStr))}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-1">
+                  <Label className="text-xs font-medium">Situação do Pagamento</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setIsPaid(false)}
+                      className={cn(
+                        "flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium min-h-[44px] transition-all",
+                        !isPaid
+                          ? "bg-amber-500/15 border-amber-500 text-amber-800 dark:text-amber-300"
+                          : "bg-background border-border text-muted-foreground hover:bg-muted"
+                      )}
+                    >
+                      <Clock className="h-3.5 w-3.5" />
+                      Falta Pagar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsPaid(true)}
+                      className={cn(
+                        "flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-medium min-h-[44px] transition-all",
+                        isPaid
+                          ? "bg-emerald-500/15 border-emerald-500 text-emerald-800 dark:text-emerald-300"
+                          : "bg-background border-border text-muted-foreground hover:bg-muted"
+                      )}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      Já Foi Pago
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 5. OBSERVAÇÕES / DETALHES (OPCIONAL) */}
           <div className="space-y-1.5">
             <Label htmlFor="task-notes" className="text-xs sm:text-sm font-medium text-muted-foreground">
               Observações ou Detalhes adicionais (opcional)

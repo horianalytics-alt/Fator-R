@@ -17,6 +17,7 @@ import {
 import { StatusCard } from "@/components/dashboard/status-card";
 import { DocsSummary } from "@/components/dashboard/docs-summary";
 import { HoldsSummary } from "@/components/dashboard/holds-summary";
+import { CashFlowSummary } from "@/components/dashboard/cash-flow-summary";
 
 export const Route = createFileRoute("/_authenticated/")({
   component: DashboardIndex,
@@ -90,6 +91,8 @@ function DashboardIndex() {
           isLoading={isCompletedLoading || isTotalLoading}
         />
       </div>
+
+      <CashFlowSummary />
 
       <div className="grid gap-4 md:grid-cols-2">
         <DocsSummary 

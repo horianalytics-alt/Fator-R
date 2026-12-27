@@ -3,6 +3,8 @@ export type PaymentStatus = 'em_dia' | 'devedor';
 export type TaskStatus = 'pendente' | 'em_andamento' | 'concluida' | 'atrasada';
 export type DocStatus = 'aguardando' | 'recebido';
 export type HoldStatus = 'retido' | 'liberado';
+export type MonthlyPaymentEntryType = 'mensalidade' | 'avulso' | 'outro';
+export type MonthlyPaymentStatus = 'pendente' | 'pago';
 
 export interface Database {
   public: {
@@ -18,6 +20,8 @@ export interface Database {
           tax_regime: TaxRegime;
           is_active: boolean;
           payment_status: PaymentStatus;
+          monthly_fee: number | null;
+          fee_due_day: number | null;
           notes: string | null;
           created_at: string;
           updated_at: string;
@@ -32,6 +36,8 @@ export interface Database {
           tax_regime?: TaxRegime;
           is_active?: boolean;
           payment_status?: PaymentStatus;
+          monthly_fee?: number | null;
+          fee_due_day?: number | null;
           notes?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -46,6 +52,8 @@ export interface Database {
           tax_regime?: TaxRegime;
           is_active?: boolean;
           payment_status?: PaymentStatus;
+          monthly_fee?: number | null;
+          fee_due_day?: number | null;
           notes?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -126,6 +134,9 @@ export interface Database {
           due_date: string;
           status: TaskStatus;
           completed_at: string | null;
+          amount: number | null;
+          is_paid: boolean | null;
+          paid_at: string | null;
           notes: string | null;
           created_at: string;
           updated_at: string;
@@ -140,6 +151,9 @@ export interface Database {
           due_date: string;
           status?: TaskStatus;
           completed_at?: string | null;
+          amount?: number | null;
+          is_paid?: boolean | null;
+          paid_at?: string | null;
           notes?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -154,6 +168,56 @@ export interface Database {
           due_date?: string;
           status?: TaskStatus;
           completed_at?: string | null;
+          amount?: number | null;
+          is_paid?: boolean | null;
+          paid_at?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      monthly_payments: {
+        Row: {
+          id: string;
+          user_id: string;
+          client_id: string | null;
+          reference_month: string;
+          description: string;
+          entry_type: MonthlyPaymentEntryType;
+          amount: number;
+          due_date: string;
+          status: MonthlyPaymentStatus;
+          paid_at: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          client_id?: string | null;
+          reference_month: string;
+          description?: string;
+          entry_type?: MonthlyPaymentEntryType;
+          amount: number;
+          due_date: string;
+          status?: MonthlyPaymentStatus;
+          paid_at?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          client_id?: string | null;
+          reference_month?: string;
+          description?: string;
+          entry_type?: MonthlyPaymentEntryType;
+          amount?: number;
+          due_date?: string;
+          status?: MonthlyPaymentStatus;
+          paid_at?: string | null;
           notes?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -261,3 +325,4 @@ export type ClientObligation = Database['public']['Tables']['client_obligations'
 export type Task = Database['public']['Tables']['tasks']['Row'];
 export type PendingDoc = Database['public']['Tables']['pending_docs']['Row'];
 export type Hold = Database['public']['Tables']['holds']['Row'];
+export type MonthlyPayment = Database['public']['Tables']['monthly_payments']['Row'];

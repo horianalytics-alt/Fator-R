@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Badge } from '@/components/ui/badge';
-import { cn } from '@/lib/utils';
-import { CheckCircle2, Circle, Trash2, Zap } from 'lucide-react';
+import { cn, formatCurrency } from '@/lib/utils';
+import { CheckCircle2, Circle, Trash2, Zap, DollarSign } from 'lucide-react';
 import { useAddHold } from '@/hooks/use-holds';
-import { useDeleteTask } from '@/hooks/use-tasks';
+import { useDeleteTask, useToggleTaskPaid } from '@/hooks/use-tasks';
 import { ConfirmModal } from '@/components/shared/confirm-modal';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,8 +27,12 @@ export function TaskItem({ task, onComplete, onUndo }: TaskItemProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const isCompleted = task.status === 'concluida';
   const isQuickTask = !task.client_obligation_id || !!task.title;
-  const obligationName = task.title || task.client_obligations?.obligation_types?.name || task.notes || 'Tarefa Avulsa';
-  const dueTime = new Date(task.due_date).setHours(0, 0, 0, 0);
+  const baseObligationName = task.title || task.client_obligations?.obligation_types?.name || task.notes || 'Tarefa Avulsa';
+  const obligationNote = task.client_obligations?.notes;
+  const obligationName = obligationNote ? `${baseObligationName} (${obligationNote})` : baseObligationName;
+  const taskAmount = Number(task.amount) || 0;
+  const isTaskPaid = Boolean(task.is_paid);
+  const dueTime = parseISO(task.due_date).setHours(0, 0, 0, 0);
   const todayTime = new Date().setHours(0, 0, 0, 0);
   const diffTime = dueTime - todayTime;
   const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -42,6 +46,7 @@ export function TaskItem({ task, onComplete, onUndo }: TaskItemProps) {
   const clientName = task.clients?.name;
   const addHold = useAddHold();
   const deleteTask = useDeleteTask();
+  const toggleTaskPaid = useToggleTaskPaid();
 
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [isDeleteTaskOpen, setIsDeleteTaskOpen] = useState(false);
@@ -110,6 +115,26 @@ export function TaskItem({ task, onComplete, onUndo }: TaskItemProps) {
                   Avulsa
                 </Badge>
               )}
+              {taskAmount > 0 && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggleTaskPaid.mutate({ id: task.id, isPaid: !isTaskPaid });
+                  }}
+                  disabled={toggleTaskPaid.isPending}
+                  title="Clique para alternar entre Pago e A Receber"
+                  className={cn(
+                    "text-[11px] font-semibold px-2 py-0.5 rounded-full border flex items-center gap-1 transition-colors cursor-pointer",
+                    isTaskPaid
+                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20"
+                      : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/20"
+                  )}
+                >
+                  <DollarSign className="h-3 w-3" />
+                  {formatCurrency(taskAmount)} • {isTaskPaid ? 'Pago ✓' : 'A receber'}
+                </button>
+              )}
             </div>
             <div className="flex items-center gap-2">
               {clientName && (
@@ -125,7 +150,7 @@ export function TaskItem({ task, onComplete, onUndo }: TaskItemProps) {
                 </div>
               )}
               <p className="text-xs text-muted-foreground shrink-0">
-                Venc.: {format(new Date(task.due_date), "dd/MM", { locale: ptBR })}
+                Venc.: {format(parseISO(task.due_date), "dd/MM", { locale: ptBR })}
               </p>
             </div>
           </div>

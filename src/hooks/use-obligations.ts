@@ -142,9 +142,13 @@ export function useAddClientObligation() {
       queryClient.invalidateQueries({ queryKey: ['client_obligations', variables.client_id] });
       toast.success('Obrigação adicionada com sucesso!');
     },
-    onError: (error) => {
+    onError: (error: any) => {
       console.error(error);
-      toast.error('Erro ao adicionar obrigação.');
+      if (error?.code === '23505') {
+        toast.error('Banco ainda bloqueando obrigação duplicada. Execute o script SQL de atualização no Supabase.');
+      } else {
+        toast.error('Erro ao adicionar obrigação.');
+      }
     }
   });
 }

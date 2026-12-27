@@ -41,7 +41,8 @@ export function StatusCard({ title, count, variant, items, icon: Icon, isLoading
             {displayItems.map((item) => {
               const clientName = item.clients?.name || "Desconhecido";
               const isDevedor = item.clients?.payment_status === 'devedor';
-              const obligationName = item.client_obligations?.obligation_types?.name || "Obrigação";
+              const baseName = item.title || item.client_obligations?.obligation_types?.name || "Obrigação";
+              const obligationName = item.client_obligations?.notes ? `${baseName} (${item.client_obligations.notes})` : baseName;
               const dueDate = item.due_date ? format(parseISO(item.due_date), "dd/MM") : "";
               
               return (

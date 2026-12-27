@@ -15,6 +15,7 @@ export function useOverdueTasks() {
           *,
           clients (id, name, payment_status),
           client_obligations (
+            notes,
             obligation_types (id, name)
           )
         `)
@@ -44,6 +45,7 @@ export function useUpcomingTasks() {
           *,
           clients (id, name, payment_status),
           client_obligations (
+            notes,
             obligation_types (id, name)
           )
         `)

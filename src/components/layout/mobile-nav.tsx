@@ -1,12 +1,13 @@
-import { Home, Users, Calendar, ShieldAlert, ClipboardList } from "lucide-react";
+import { Home, Users, Calendar, ShieldAlert, ClipboardList, Wallet } from "lucide-react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
 const mobileNavItems = [
-  { title: "Dashboard", url: "/", icon: Home },
+  { title: "Painel", url: "/", icon: Home },
+  { title: "Caixa", url: "/financeiro", icon: Wallet },
   { title: "Tarefas", url: "/tarefas", icon: ClipboardList },
   { title: "Clientes", url: "/clientes", icon: Users },
-  { title: "Calendário", url: "/calendario", icon: Calendar },
+  { title: "Agenda", url: "/calendario", icon: Calendar },
   { title: "Retenções", url: "/retencoes", icon: ShieldAlert },
 ];
 
@@ -16,17 +17,17 @@ export function MobileNav() {
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 flex h-16 w-full items-center justify-around border-t border-border bg-background pb-safe">
       {mobileNavItems.map((item) => {
-        const isActive = location.pathname === item.url;
+        const isActive = item.url === "/" ? location.pathname === "/" : location.pathname.startsWith(item.url);
         return (
           <Link
             key={item.title}
             to={item.url}
             className={cn(
-              "flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-2 py-1 flex-1 text-xs font-medium transition-colors",
+              "flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 flex-1 text-[10px] font-medium transition-colors",
               isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
             )}
           >
-            <item.icon className={cn("mb-1 h-5 w-5", isActive && "fill-primary/20")} />
+            <item.icon className={cn("mb-1 h-4 w-4", isActive && "fill-primary/20")} />
             <span className="truncate w-full text-center">{item.title}</span>
           </Link>
         );
