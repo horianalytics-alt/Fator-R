@@ -324,6 +324,23 @@ export interface Database {
           updated_at?: string;
         };
       };
+      authorized_emails: {
+        Row: {
+          email: string;
+          label: string | null;
+          created_at: string;
+        };
+        Insert: {
+          email: string;
+          label?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          email?: string;
+          label?: string | null;
+          created_at?: string;
+        };
+      };
     };
     Views: {
       v_tasks_with_status: {
@@ -333,6 +350,12 @@ export interface Database {
           obligation_name: string;
           computed_status: string;
         };
+      };
+    };
+    Functions: {
+      is_office_member: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
       };
     };
   };
@@ -346,3 +369,4 @@ export type PendingDoc = Database['public']['Tables']['pending_docs']['Row'];
 export type Hold = Database['public']['Tables']['holds']['Row'];
 export type MonthlyPayment = Database['public']['Tables']['monthly_payments']['Row'];
 export type OfficeSettings = Database['public']['Tables']['office_settings']['Row'];
+export type AuthorizedEmail = Database['public']['Tables']['authorized_emails']['Row'];

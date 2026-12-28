@@ -1,14 +1,24 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
-import { useAuth } from "@/hooks/use-auth";
+import { UNAUTHORIZED_ACCESS_MESSAGE, useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, MailCheck } from "lucide-react";
+import { ArrowLeft, Lock, MailCheck } from "lucide-react";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>): { erro?: string } => {
+    return typeof search["erro"] === "string" ? { erro: search["erro"] } : {};
+  },
   component: LoginPage,
 });
 
@@ -19,8 +29,11 @@ function LoginPage() {
     user,
     isLoading: isAuthLoading,
     isPasswordRecovery,
+    unauthorizedError,
+    clearUnauthorizedError,
   } = useAuth();
   const navigate = useNavigate();
+  const search = Route.useSearch();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,6 +43,18 @@ function LoginPage() {
   const [recoveryEmail, setRecoveryEmail] = useState("");
   const [isSendingRecovery, setIsSendingRecovery] = useState(false);
   const [recoverySent, setRecoverySent] = useState(false);
+
+  useEffect(() => {
+    if (unauthorizedError || search.erro === "nao-autorizado") {
+      toast.error(UNAUTHORIZED_ACCESS_MESSAGE, { id: "unauthorized-access" });
+      if (unauthorizedError) {
+        clearUnauthorizedError();
+      }
+      if (search.erro === "nao-autorizado") {
+        navigate({ to: "/login", search: {}, replace: true });
+      }
+    }
+  }, [unauthorizedError, search.erro, clearUnauthorizedError, navigate]);
 
   useEffect(() => {
     if (!isAuthLoading && isPasswordRecovery) {
@@ -60,7 +85,11 @@ function LoginPage() {
         error instanceof Error
           ? error.message
           : "Erro ao realizar login. Verifique suas credenciais.";
-      toast.error(message);
+      if (message === UNAUTHORIZED_ACCESS_MESSAGE) {
+        toast.error(message, { id: "unauthorized-access" });
+      } else {
+        toast.error(message);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -235,6 +264,12 @@ function LoginPage() {
             </form>
           )}
         </CardContent>
+        <CardFooter className="justify-center border-t py-3.5 text-center">
+          <p className="text-xs text-muted-foreground flex items-center gap-1.5">
+            <Lock className="h-3.5 w-3.5 shrink-0" />
+            Acesso exclusivo para usuários autorizados do escritório.
+          </p>
+        </CardFooter>
       </Card>
     </div>
   );

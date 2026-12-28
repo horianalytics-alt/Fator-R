@@ -7,7 +7,8 @@ import {
   useDeleteObligationType 
 } from "@/hooks/use-obligations";
 import { Button } from "@/components/ui/button";
-import { LogOut, Plus, Pencil, Trash2, Eye, EyeOff, KeyRound } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { LogOut, Plus, Pencil, Trash2, Eye, EyeOff, KeyRound, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -156,9 +157,24 @@ function ConfiguracoesRoute() {
           <CardDescription>Gerencie suas informações de acesso.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div>
-            <Label className="text-muted-foreground">E-mail de acesso</Label>
-            <div className="font-medium mt-1">{session?.user?.email || "Usuário não logado"}</div>
+          <div className="space-y-2">
+            <div>
+              <Label className="text-muted-foreground">E-mail de acesso</Label>
+              <div className="font-medium mt-1">{session?.user?.email || "Usuário não logado"}</div>
+            </div>
+            <div className="space-y-1">
+              <Badge
+                variant="outline"
+                className="border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 font-medium gap-1.5 py-1"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+                Acesso Restrito Ativo (Somente equipe autorizada)
+              </Badge>
+              <p className="text-xs text-muted-foreground">
+                Novos cadastros públicos são bloqueados. Apenas e-mails autorizados do escritório
+                podem acessar o sistema.
+              </p>
+            </div>
           </div>
           <Button variant="destructive" onClick={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />

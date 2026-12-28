@@ -8,16 +8,20 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthenticatedLayout() {
-  const { user, isLoading, isPasswordRecovery } = useAuth();
+  const { user, isLoading, isPasswordRecovery, unauthorizedError } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!isLoading && !user) {
-      navigate({ to: "/login" });
+      if (unauthorizedError) {
+        navigate({ to: "/login", search: { erro: "nao-autorizado" } });
+      } else {
+        navigate({ to: "/login" });
+      }
     } else if (!isLoading && isPasswordRecovery) {
       navigate({ to: "/redefinir-senha" });
     }
-  }, [user, isLoading, isPasswordRecovery, navigate]);
+  }, [user, isLoading, isPasswordRecovery, unauthorizedError, navigate]);
 
   if (isLoading) {
     return (
