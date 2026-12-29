@@ -1,10 +1,11 @@
-import { Home, Users, Calendar, ShieldAlert, ClipboardList, Wallet } from "lucide-react";
+import { Home, Users, Calendar, ShieldAlert, ClipboardList, Wallet, Receipt } from "lucide-react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
 
 const mobileNavItems = [
   { title: "Painel", url: "/", icon: Home },
   { title: "Caixa", url: "/financeiro", icon: Wallet },
+  { title: "Despesas", url: "/despesas", icon: Receipt },
   { title: "Tarefas", url: "/tarefas", icon: ClipboardList },
   { title: "Clientes", url: "/clientes", icon: Users },
   { title: "Agenda", url: "/calendario", icon: Calendar },
@@ -23,7 +24,7 @@ export function MobileNav() {
             key={item.title}
             to={item.url}
             className={cn(
-              "flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-1 py-1 flex-1 text-[10px] font-medium transition-colors",
+              "flex flex-col items-center justify-center min-w-[44px] min-h-[44px] px-0.5 py-1 flex-1 text-[9px] tracking-tight font-medium transition-colors",
               isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
             )}
           >

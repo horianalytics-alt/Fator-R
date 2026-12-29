@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@tanstack/react-router';
 import { useMonthCashFlow, useToggleCashFlowPaid } from '@/hooks/use-cash-flow';
+import { useMonthPersonalExpenses } from '@/hooks/use-personal-expenses';
 import { formatCurrency, cn } from '@/lib/utils';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -15,6 +16,7 @@ import {
   AlertTriangle,
   Zap,
   Check,
+  Receipt,
 } from 'lucide-react';
 
 export function CashFlowSummary() {
@@ -23,6 +25,7 @@ export function CashFlowSummary() {
   const monthLabel = format(currentMonthDate, "MMMM 'de' yyyy", { locale: ptBR });
 
   const { data: cashFlow, isLoading } = useMonthCashFlow(referenceMonth);
+  const { data: expenses } = useMonthPersonalExpenses(referenceMonth);
   const togglePaid = useToggleCashFlowPaid();
 
   if (isLoading) {
@@ -65,6 +68,10 @@ export function CashFlowSummary() {
   const progressPercent = cashFlow?.progressPercent || 0;
   const pendingItems = cashFlow?.pendingItems || [];
   const paidItems = cashFlow?.paidItems || [];
+
+  const netBalance = expenses ? totalReceived - expenses.totalExpenses : 0;
+  const netBalancePaidOnly = expenses ? totalReceived - expenses.totalPaid : 0;
+  const hasPaidOnlyDiff = expenses ? expenses.totalExpenses !== expenses.totalPaid : false;
 
   return (
     <Card className="overflow-hidden border-emerald-500/20">
@@ -136,6 +143,75 @@ export function CashFlowSummary() {
             </div>
           </div>
         </div>
+
+        {/* Abate Automático — Despesas Pessoais (Casa) */}
+        {expenses && !expenses.needsMigration && (
+          <div className="rounded-xl border border-dashed border-border bg-muted/25 p-3.5 sm:p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                <Receipt className="h-3.5 w-3.5 text-rose-500 shrink-0" />
+                <span>Abate Automático — Despesas Pessoais (Casa)</span>
+              </div>
+              <Link
+                to={'/despesas' as never}
+                className="text-xs font-medium text-primary hover:underline shrink-0"
+              >
+                Gerenciar Despesas →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="p-3 rounded-lg border bg-background/80">
+                <div className="text-[11px] font-medium text-muted-foreground">
+                  (+) Entrou dos Clientes
+                </div>
+                <div className="text-base font-bold text-emerald-700 dark:text-emerald-400 mt-0.5">
+                  {formatCurrency(totalReceived)}
+                </div>
+              </div>
+
+              <div className="p-3 rounded-lg border bg-background/80">
+                <div className="text-[11px] font-medium text-muted-foreground">
+                  (-) Despesas da Casa
+                </div>
+                <div className="text-base font-bold text-rose-600 dark:text-rose-400 mt-0.5">
+                  {formatCurrency(expenses.totalExpenses)}
+                </div>
+                <div className="text-[11px] text-muted-foreground mt-0.5">
+                  {expenses.pendingItems.length} pendente(s)
+                </div>
+              </div>
+
+              <div
+                className={cn(
+                  'p-3 rounded-lg border',
+                  netBalance >= 0
+                    ? 'bg-emerald-500/5 border-emerald-500/30'
+                    : 'bg-destructive/5 border-destructive/30'
+                )}
+              >
+                <div className="text-[11px] font-medium text-muted-foreground">
+                  (=) Sobra Líquida Final
+                </div>
+                <div
+                  className={cn(
+                    'text-base font-bold mt-0.5',
+                    netBalance >= 0
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-destructive'
+                  )}
+                >
+                  {formatCurrency(netBalance)}
+                </div>
+                {hasPaidOnlyDiff && (
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
+                    Considerando só pagas: {formatCurrency(netBalancePaidOnly)}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Listas: Quem Falta Pagar x Quem Pagou */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

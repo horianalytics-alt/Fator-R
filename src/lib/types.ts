@@ -7,6 +7,7 @@ export type DocStatus = 'aguardando' | 'recebido';
 export type HoldStatus = 'retido' | 'liberado';
 export type MonthlyPaymentEntryType = 'mensalidade' | 'avulso' | 'outro';
 export type MonthlyPaymentStatus = 'pendente' | 'pago';
+export type PersonalExpenseStatus = 'pendente' | 'pago';
 
 export interface Database {
   public: {
@@ -341,6 +342,88 @@ export interface Database {
           created_at?: string;
         };
       };
+      personal_expense_templates: {
+        Row: {
+          id: string;
+          user_id: string;
+          description: string;
+          default_amount: number;
+          due_day: number;
+          is_active: boolean;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          description: string;
+          default_amount?: number;
+          due_day?: number;
+          is_active?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          description?: string;
+          default_amount?: number;
+          due_day?: number;
+          is_active?: boolean;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      personal_expenses: {
+        Row: {
+          id: string;
+          user_id: string;
+          template_id: string | null;
+          reference_month: string;
+          description: string;
+          amount: number;
+          due_date: string;
+          is_fixed: boolean;
+          status: PersonalExpenseStatus;
+          paid_at: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          template_id?: string | null;
+          reference_month: string;
+          description: string;
+          amount?: number;
+          due_date: string;
+          is_fixed?: boolean;
+          status?: PersonalExpenseStatus;
+          paid_at?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          template_id?: string | null;
+          reference_month?: string;
+          description?: string;
+          amount?: number;
+          due_date?: string;
+          is_fixed?: boolean;
+          status?: PersonalExpenseStatus;
+          paid_at?: string | null;
+          notes?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
     };
     Views: {
       v_tasks_with_status: {
@@ -370,3 +453,5 @@ export type Hold = Database['public']['Tables']['holds']['Row'];
 export type MonthlyPayment = Database['public']['Tables']['monthly_payments']['Row'];
 export type OfficeSettings = Database['public']['Tables']['office_settings']['Row'];
 export type AuthorizedEmail = Database['public']['Tables']['authorized_emails']['Row'];
+export type PersonalExpenseTemplate = Database['public']['Tables']['personal_expense_templates']['Row'];
+export type PersonalExpense = Database['public']['Tables']['personal_expenses']['Row'];

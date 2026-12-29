@@ -1,4 +1,15 @@
-import { Home, Users, Calendar, ShieldAlert, Settings, Sun, Moon, ClipboardList, Wallet } from "lucide-react";
+import {
+  Home,
+  Users,
+  Calendar,
+  ShieldAlert,
+  Settings,
+  Sun,
+  Moon,
+  ClipboardList,
+  Wallet,
+  Receipt,
+} from "lucide-react";
 import { Link, useLocation } from "@tanstack/react-router";
 import {
   Sidebar,
@@ -18,6 +29,7 @@ import { useTheme } from "@/lib/theme-provider";
 const navItems = [
   { title: "Dashboard", url: "/", icon: Home },
   { title: "Fluxo de Caixa", url: "/financeiro", icon: Wallet },
+  { title: "Despesas da Casa", url: "/despesas", icon: Receipt },
   { title: "Tarefas", url: "/tarefas", icon: ClipboardList },
   { title: "Clientes", url: "/clientes", icon: Users },
   { title: "Calendário", url: "/calendario", icon: Calendar },

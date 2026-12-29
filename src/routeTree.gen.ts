@@ -15,6 +15,7 @@ import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedCalendarioRouteImport } from './routes/_authenticated/calendario'
 import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated/configuracoes'
+import { Route as AuthenticatedDespesasRouteImport } from './routes/_authenticated/despesas'
 import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authenticated/financeiro'
 import { Route as AuthenticatedRetencoesRouteImport } from './routes/_authenticated/retencoes'
 import { Route as AuthenticatedTarefasRouteImport } from './routes/_authenticated/tarefas'
@@ -51,6 +52,11 @@ const AuthenticatedConfiguracoesRoute =
     path: '/configuracoes',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedDespesasRoute = AuthenticatedDespesasRouteImport.update({
+  id: '/despesas',
+  path: '/despesas',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedFinanceiroRoute = AuthenticatedFinanceiroRouteImport.update({
   id: '/financeiro',
   path: '/financeiro',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/despesas': typeof AuthenticatedDespesasRoute
   '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/retencoes': typeof AuthenticatedRetencoesRoute
   '/tarefas': typeof AuthenticatedTarefasRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/calendario': typeof AuthenticatedCalendarioRoute
   '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/despesas': typeof AuthenticatedDespesasRoute
   '/financeiro': typeof AuthenticatedFinanceiroRoute
   '/retencoes': typeof AuthenticatedRetencoesRoute
   '/tarefas': typeof AuthenticatedTarefasRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/redefinir-senha': typeof RedefinirSenhaRoute
   '/_authenticated/calendario': typeof AuthenticatedCalendarioRoute
   '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/_authenticated/despesas': typeof AuthenticatedDespesasRoute
   '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRoute
   '/_authenticated/retencoes': typeof AuthenticatedRetencoesRoute
   '/_authenticated/tarefas': typeof AuthenticatedTarefasRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/calendario'
     | '/configuracoes'
+    | '/despesas'
     | '/financeiro'
     | '/retencoes'
     | '/tarefas'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/calendario'
     | '/configuracoes'
+    | '/despesas'
     | '/financeiro'
     | '/retencoes'
     | '/tarefas'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/redefinir-senha'
     | '/_authenticated/calendario'
     | '/_authenticated/configuracoes'
+    | '/_authenticated/despesas'
     | '/_authenticated/financeiro'
     | '/_authenticated/retencoes'
     | '/_authenticated/tarefas'
@@ -207,6 +219,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConfiguracoesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/despesas': {
+      id: '/_authenticated/despesas'
+      path: '/despesas'
+      fullPath: '/despesas'
+      preLoaderRoute: typeof AuthenticatedDespesasRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/financeiro': {
       id: '/_authenticated/financeiro'
       path: '/financeiro'
@@ -248,6 +267,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteChildren {
   AuthenticatedCalendarioRoute: typeof AuthenticatedCalendarioRoute
   AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
+  AuthenticatedDespesasRoute: typeof AuthenticatedDespesasRoute
   AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRoute
   AuthenticatedRetencoesRoute: typeof AuthenticatedRetencoesRoute
   AuthenticatedTarefasRoute: typeof AuthenticatedTarefasRoute
@@ -259,6 +279,7 @@ interface AuthenticatedRouteChildren {
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCalendarioRoute: AuthenticatedCalendarioRoute,
   AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
+  AuthenticatedDespesasRoute: AuthenticatedDespesasRoute,
   AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRoute,
   AuthenticatedRetencoesRoute: AuthenticatedRetencoesRoute,
   AuthenticatedTarefasRoute: AuthenticatedTarefasRoute,
